@@ -72,6 +72,14 @@ jobs:
           restore-keys: chaya-voice-
       - name: Build the next video, upload it private, ask for the flag
         run: python scripts/chaya_run.py render
+      - name: Keep the Facebook packages (video, cover, caption) for download
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: facebook-package
+          path: output/chaya/facebook
+          retention-days: 14
+          if-no-files-found: ignore
       - name: Tell the owner if the render failed
         if: failure()
         env:

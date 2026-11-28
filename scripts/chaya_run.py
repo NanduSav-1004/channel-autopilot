@@ -94,7 +94,7 @@ def render() -> None:
         return
     mod = importlib.import_module(f"chaya.content_{entry['content']}")
     video = next(v for v in mod.VIDEOS if v["id"] == entry["id"])
-    chaya_build.build(video, OUT, set())
+    final = chaya_build.build(video, OUT, set())
     vid_id = chaya_upload.upload_private(entry["content"], OUT, entry["id"], None)
     sync("pull")                                                  # the ledger may have changed while this long job ran
     state = load()
@@ -111,6 +111,12 @@ def render() -> None:
     save(state)
     sync("push")
     notify.send(f"{video['title_ml']}\n{video['title_en']}\n\n{line}\nhttps://youtu.be/{vid_id}")
+    try:                                    # a ready-to-post Facebook package (posted by hand in Meta Business Suite); a problem here never fails the run
+        from chaya import fbexport
+        folder = fbexport.export(video, final, OUT / f"{entry['id']}_thumbnail.png", vid_id, OUT / "facebook", ist(when) if item["status"] == "approved" else None)
+        fbexport.deliver(folder, video, ist(when) if item["status"] == "approved" else None)
+    except Exception as exc:  # noqa: BLE001
+        notify.send(f"Facebook package failed for {entry['id']}: {str(exc)[:150]}")
 
 
 if __name__ == "__main__":

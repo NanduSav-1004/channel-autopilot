@@ -76,6 +76,17 @@ def send_with_buttons(text: str, buttons: list[tuple[str, str]], video=None) -> 
     return bool(res and res.get("ok"))
 
 
+def send_file(path, caption: str = "", as_photo: bool = False) -> bool:
+    """Send a local file to the owner's chat: as a photo, or as a document (keeps the quality; the Bot API limit is 50 MB). Never raises."""
+    path = Path(path)
+    if not path.exists():
+        return False
+    method, field = ("sendPhoto", "photo") if as_photo else ("sendDocument", "document")
+    fields = {"chat_id": os.environ.get("TELEGRAM_CHAT_ID", ""), "caption": caption[:1000]}
+    res = _post(method, fields, {field: (path.name, path.read_bytes())}, timeout=300)
+    return bool(res and res.get("ok"))
+
+
 def button_presses(offset: int | None = None) -> list[dict]:
     """New button presses and plain messages sent to the bot, oldest first:
     [{"update_id", "chat_id", "callback_id", "data", "text"}] (data is set for a press, text for a message)."""
