@@ -83,8 +83,14 @@ def send_file(path, caption: str = "", as_photo: bool = False) -> bool:
         return False
     method, field = ("sendPhoto", "photo") if as_photo else ("sendDocument", "document")
     fields = {"chat_id": os.environ.get("TELEGRAM_CHAT_ID", ""), "caption": caption[:1000]}
-    res = _post(method, fields, {field: (path.name, path.read_bytes())}, timeout=300)
-    return bool(res and res.get("ok"))
+    data = path.read_bytes()
+    import time
+    for wait in (0, 6, 20):                  # a big upload can fail once (timeout, flood limit): try again
+        time.sleep(wait)
+        res = _post(method, fields, {field: (path.name, data)}, timeout=300)
+        if res and res.get("ok"):
+            return True
+    return False
 
 
 def button_presses(offset: int | None = None) -> list[dict]:

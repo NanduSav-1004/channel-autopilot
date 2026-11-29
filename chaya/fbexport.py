@@ -20,7 +20,7 @@ def caption(video: dict, youtube_id: str | None) -> str:
     lines = [title, video["title_en"], ""]
     if youtube_id:
         lines += [("YouTube-ലും കാണാം: " if short else "പൂർണ്ണ വീഡിയോ YouTube-ൽ: ") + f"https://youtu.be/{youtube_id}", ""]
-    lines += ["സയൻസ് ചായ ☕ നമ്മുടെ ചുറ്റുമുള്ള ശാസ്ത്രം, ലളിതമായി.", "(AI സഹായത്തോടെ എഴുതിയ സ്ക്രിപ്റ്റ്, കൃത്രിമ ശബ്ദം / Script written with AI assistance, synthetic voice.)", "",
+    lines += ["സയൻസ് ചായ ☕ നമ്മുടെ ചുറ്റുമുള്ള ശാസ്ത്രം, ലളിതമായി.", "",
               "#ScienceChaya #Malayalam #Science #Kerala" + (" #Reels" if short else "")]
     return "\n".join(lines)
 
@@ -61,7 +61,9 @@ def deliver(folder: Path, video: dict, when_text: str | None) -> None:
     head = f"📘 Facebook {'Reel' if tall else 'video'} ready: {video['title_en']}" + (f"\nSchedule it for {when_text}." if when_text else "")
     notify.send(head + "\n\n" + (folder / "caption.txt").read_text(encoding="utf-8"))
     notify.send_file(folder / "cover.jpg", "cover", as_photo=True)
-    notify.send_file(next(folder.glob("*.mp4")), video["id"])
+    mp4 = next(folder.glob("*.mp4"))
+    if not notify.send_file(mp4, video["id"]):
+        notify.send(f"⚠️ The video file for {video['id']} did not go through on Telegram. It is saved in the GitHub Actions run under facebook-package, or ask me to send it again.")
 
 
 def main() -> None:
