@@ -38,18 +38,10 @@ MOODS = {
 
 # Brightwork topic categories -> mood (jobs from before the topic mix have no category and count as "core").
 MOOD_BY_CATEGORY = {"space": "mysterious", "what_if": "mysterious", "core": "curious", "history": "plain"}
-# Plotline data themes (config/plotline_catalog.yaml) -> mood: stakes and money feel mysterious, everyday life curious.
-MOOD_BY_THEME = {"housing": "mysterious", "money": "mysterious", "inflation": "mysterious", "energy": "mysterious", "planet": "mysterious",
-                 "health": "mysterious", "food": "curious", "jobs": "curious", "pay": "curious", "people": "curious", "shopping": "curious",
-                 "tech": "curious", "cars": "curious", "uk": "plain"}
 
 
 def mood_for_category(category: str | None) -> str:
     return MOOD_BY_CATEGORY.get(category or "core", "curious")
-
-
-def mood_for_theme(theme: str | None) -> str:
-    return MOOD_BY_THEME.get(theme or "", "plain")
 
 
 def _bell(freq: float, seconds: float = 3.2) -> np.ndarray:

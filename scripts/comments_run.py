@@ -1,5 +1,5 @@
 """Post the first comment (the channel's own comment question) on each new LONG video once it is public. With --alerts it also sends new viewer comments to Telegram with draft replies (off: the owner replies by hand).
-Reads the video maps from the `state` and `state-plotline` branches, keeps its own ledger on the `state-comments` branch.
+Reads the video maps from the `state` branch, keeps its own ledger on the `state-comments` branch.
 Usage: python scripts/comments_run.py [--dry-run] [--alerts]   (needs the YouTube secrets and, to save the ledger, GITHUB_TOKEN + GITHUB_REPOSITORY)"""
 import json
 import os
@@ -16,7 +16,6 @@ from autopilot import comments, env, notify
 from autopilot.youtube_auth import SCOPES_WITH_COMMENTS, configured, load_credentials
 
 CHANNELS = {"en": ("Brightwork Science", "origin/state", "data/video_maps"),
-            "data": ("Plotline Data", "origin/state-plotline", "data/plotline/video_maps"),
             "ml": ("Brightwork Malayalam", "origin/state", "data/video_maps")}   # Malayalam long videos share the Brightwork state; their maps say profile "ml"
 
 
@@ -32,7 +31,7 @@ def remote() -> str | None:
 
 def fetch() -> None:
     url = remote()
-    for branch in ("state", "state-plotline", "state-comments"):
+    for branch in ("state", "state-comments"):
         git("fetch", "--quiet", "--depth=1", url or "origin", f"{branch}:refs/remotes/origin/{branch}")
 
 
@@ -87,7 +86,7 @@ def main() -> None:
             creds = load_credentials(prof)                           # posting then fails with "insufficient scopes", which comments.py reports once
         yt = yts[prof] = build("youtube", "v3", credentials=creds)
         maps = {v: m for v, m in (load_maps(ref, folder) if ref else {}).items()
-                if m.get("kind") == "long" and m.get("profile", "data" if prof == "data" else "en") == prof}      # first comments: long videos only
+                if m.get("kind") == "long" and m.get("profile", "en") == prof}      # first comments: long videos only
         try:
             if dry:
                 print(f"[dry-run] {name}: {len(comments.due(maps, ledger))} first comments waiting")

@@ -49,7 +49,6 @@ def test_mood_is_picked_from_the_topic_and_can_be_switched_off():
 
     assert [audio.mood_for_category(c) for c in ("space", "what_if", "core", "history", None, "unknown")] == \
         ["mysterious", "mysterious", "curious", "plain", "curious", "curious"]
-    assert [audio.mood_for_theme(t) for t in ("housing", "food", "uk", None)] == ["mysterious", "curious", "plain", "plain"]
     on = Config(niche="n", audience="a", formats={}, audio={"music_moods": True})
     assert music_mood(on, "space") == "mysterious" and music_mood(Config(niche="n", audience="a", formats={}), "space") == "plain"
 

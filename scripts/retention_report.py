@@ -1,8 +1,7 @@
 """Where do viewers leave? For each recent video with enough views: the hook leak, the steepest drop-offs and the replayed moments from the
 YouTube Analytics retention curve (read-only), each mapped to the scene or section playing then.
-Usage: python scripts/retention_report.py [--profile en|ml|data] [--min-views 20] [--days 28] [--json out.json]
-The video maps come from data/video_maps/ (written at upload and kept on the state branches); for older Plotline videos the scenes are
-estimated from the saved script. Without a map the report still gives the times."""
+Usage: python scripts/retention_report.py [--profile en|ml] [--min-views 20] [--days 28] [--json out.json]
+The video maps come from data/video_maps/ (written at upload and kept on the state branches). Without a map the report still gives the times."""
 import json
 import re
 import subprocess
@@ -17,7 +16,7 @@ from googleapiclient.discovery import build
 from autopilot import env, retention
 from autopilot.youtube_auth import load_credentials
 
-CHANNELS = {"en": "Brightwork Science", "ml": "Brightwork Malayalam", "data": "Plotline Data"}
+CHANNELS = {"en": "Brightwork Science", "ml": "Brightwork Malayalam"}
 
 
 def iso_seconds(d: str) -> float:
@@ -32,22 +31,14 @@ def git_show(ref: str, path: str) -> str | None:
 
 
 def load_map(profile: str, vid: str, title: str, duration: float) -> dict | None:
-    """The saved map of a video, or (Plotline, older videos) one estimated from the day's saved script."""
-    local = ROOT / ("data/plotline/video_maps" if profile == "data" else "data/video_maps") / f"{vid}.json"
+    """The saved map of a video."""
+    local = ROOT / "data/video_maps" / f"{vid}.json"
     if local.exists():
         return json.loads(local.read_text())
-    branch, path = ("origin/state-plotline", f"data/plotline/video_maps/{vid}.json") if profile == "data" else ("origin/state", f"data/video_maps/{vid}.json")
+    branch, path = "origin/state", f"data/video_maps/{vid}.json"
     text = git_show(branch, path)
     if text:
         return json.loads(text)
-    if profile == "data":
-        state = json.loads(git_show("origin/state-plotline", "data/plotline/state.json") or "{}")
-        for day, e in state.get("days", {}).items():
-            if e.get("video_id") == vid:
-                script = json.loads(git_show("origin/state-plotline", f"data/plotline/{day}/script.json") or "{}")
-                if script.get("scenes"):
-                    return retention.estimate_map("long", title, [(f"scene {i + 1} ({s['visual'].get('type', '?')})", s["narration"])
-                                                                  for i, s in enumerate(script["scenes"])], duration)
     return None
 
 

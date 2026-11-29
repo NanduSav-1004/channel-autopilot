@@ -11,7 +11,7 @@ from googleapiclient.discovery import build
 from autopilot import env
 from autopilot.youtube_auth import load_credentials
 
-CHANNELS = {"en": "Brightwork Science", "ml": "Brightwork Malayalam", "data": "Plotline Data"}
+CHANNELS = {"en": "Brightwork Science", "ml": "Brightwork Malayalam"}
 METRICS = "views,estimatedMinutesWatched,averageViewDuration,subscribersGained,subscribersLost,likes,comments,shares"
 
 
